@@ -7530,20 +7530,19 @@ const std = KPI_BAY_MORTALITY_STANDARD_;
 const actualDays = report.days.filter(d => d.hasData).length;   // 🆕
 
 
-// Actual = month overall = (Total Bay Mortality Birds ÷ Total Birds Received Alive) × 100
-// 🆕 Only days where BOTH totalBirds AND bayMortality > 0
-const dataDays = report.days.filter(d => d.hasData);
-const sumBirds  = dataDays.reduce((s, d) => s + (d.totalBirds || 0), 0);
-const sumMortal = dataDays.reduce((s, d) => s + (d.bayMortality || 0), 0);
+// 🆕 start
+const validDays = report.days.filter(d => d.totalBirds > 0 && d.bayMortality !== null && d.bayMortality !== undefined);
+const sumBirds  = validDays.reduce((s, d) => s + (d.totalBirds || 0), 0);
+const sumMortal = validDays.reduce((s, d) => s + (d.bayMortality || 0), 0);
 const actualAvg = sumBirds > 0 ? (sumMortal / sumBirds) * 100 : 0;
 
-// 🆕 Breakdown: total mortality birds ÷ total birds received alive
 const kpi01Breakdown = sumBirds > 0 ? {
   figures: `${sumMortal.toLocaleString()} ÷ ${sumBirds.toLocaleString()} × 100 = ${actualAvg.toFixed(2)}%`,
   formula: `= (Total Bay Mortality Birds ÷ Total Birds Received Alive) × 100\n= ${sumMortal.toLocaleString()} ÷ ${sumBirds.toLocaleString()} × 100\n= ${actualAvg.toFixed(2)}%`
 } : null;
+// 🆕 end
 
-updateKpiHeader("kpi-01", std, workingDays , actualDays , actualAvg, kpi01Breakdown);
+updateKpiHeader("kpi-01", std, workingDays, actualDays, actualAvg, kpi01Breakdown);
 
     panel.innerHTML =
   wrapChartAndCards_(
@@ -8387,21 +8386,27 @@ async function renderBirdUnloadKpi() {
     const report = await buildBirdUnloadKpi(year, month);
 
     const workingDays = await countWorkingDaysInMonth_(Number(year), Number(month));
-const std = 4500;
-const actualDays = report.dateRows.filter(r => r.hasData && r.receivedBirds > 0).length;   // 🆕
+    const std = 4500;
 
+    // 🆕 දත්ත දෙකම තියෙන දවස් විතරක් ෆිල්ටර් කරගන්නවා
+    const validRows = report.dateRows.filter(r => r.receivedBirds > 0 && r.unloadingTime > 0);
+    
+    // 🆕 ඒ ෆිල්ටර් කරපු දවස් වල ගාණ එකතු කරනවා
+    const totalBirds = validRows.reduce((s, r) => s + r.receivedBirds, 0);
+    const totalTime  = validRows.reduce((s, r) => s + r.unloadingTime, 0);
+    
+    const actualDays = validRows.length; // Active Days
 
-// Actual = overall rate for the month (total received / total time)
-// 🆕 Only days where BOTH receivedBirds AND unloadingTime > 0
-const actualAvg = report.totals && report.totals.rate ? report.totals.rate : 0;
+    // Actual = overall rate for the month (using valid rows only)
+    const actualAvg = totalTime > 0 ? (totalBirds / totalTime) : 0;
 
-// 🆕 Breakdown: total received birds ÷ total unloading time
-const kpi02Breakdown = (report.totals && report.totals.unloadingTime > 0) ? {
-  figures: `${report.totals.receivedBirds.toLocaleString()} ÷ ${report.totals.unloadingTime.toLocaleString()} = ${actualAvg.toFixed(0)}`,
-  formula: `= Total Received Birds ÷ Total Unloading Time\n= ${report.totals.receivedBirds.toLocaleString()} ÷ ${report.totals.unloadingTime.toLocaleString()} = ${actualAvg.toFixed(0)} birds/hr`
-} : null;
+    // 🆕 Breakdown: total received birds ÷ total unloading time
+    const kpi02Breakdown = totalTime > 0 ? {
+      figures: `${totalBirds.toLocaleString()} ÷ ${totalTime.toLocaleString()} = ${actualAvg.toFixed(0)}`,
+      formula: `= Total Received Birds ÷ Total Unloading Time\n= ${totalBirds.toLocaleString()} ÷ ${totalTime.toLocaleString()} = ${actualAvg.toFixed(0)} birds/hr`
+    } : null;
 
-updateKpiHeader("kpi-02", std, workingDays, actualDays, actualAvg, kpi02Breakdown);
+    updateKpiHeader("kpi-02", std, workingDays, actualDays, actualAvg, kpi02Breakdown);
     panel.innerHTML =
   wrapChartAndCards_(
     `<div class="panel kpi-chart-panel">
@@ -8882,24 +8887,23 @@ async function renderBirdInputEfficiencyKpi() {
 
   try {
     const report = await buildSlaughterEfficiencyKpi(year, month);
-
     const workingDays = await countWorkingDaysInMonth_(Number(year), Number(month));
-const std = KPI_BIRD_INPUT_STANDARD_;
-const actualDays = report.days.filter(d => d.hasData).length;   // 🆕
+    const std = KPI_BIRD_INPUT_STANDARD_;
 
-// Actual = overall efficiency for the month (total actual / total planned * 100)
-// 🆕 Only days where BOTH planned AND actual > 0
-const totalPlanned = report.days.reduce((s, d) => s + (d.planned || 0), 0);
-const totalActual  = report.days.reduce((s, d) => s + (d.actual  || 0), 0);
-const actualAvg = totalPlanned > 0 ? (totalActual / totalPlanned) * 100 : 0;
+    // 🆕 දත්ත දෙකම තියෙන දවස් විතරක් ෆිල්ටර් කරගන්නවා
+    const validDays = report.days.filter(d => d.planned > 0 && d.actual > 0);
+    const actualDays = validDays.length;
 
-// 🆕 Breakdown: total actual ÷ total planned
-const kpi03Breakdown = totalPlanned > 0 ? {
-  figures: `${totalActual.toLocaleString()} ÷ ${totalPlanned.toLocaleString()} × 100 = ${actualAvg.toFixed(2)}%`,
-  formula: `= (Total Actual Birds ÷ Total Planned Birds) × 100\n= ${totalActual.toLocaleString()} ÷ ${totalPlanned.toLocaleString()} × 100 = ${actualAvg.toFixed(2)}%`
-} : null;
+    const totalPlanned = validDays.reduce((s, d) => s + (Number(d.planned) || 0), 0);
+    const totalActual  = validDays.reduce((s, d) => s + (Number(d.actual) || 0), 0);
+    const actualAvg = totalPlanned > 0 ? (totalActual / totalPlanned) * 100 : 0;
 
-updateKpiHeader("kpi-03", std, workingDays, actualDays, actualAvg, kpi03Breakdown);
+    const kpi03Breakdown = totalPlanned > 0 ? {
+      figures: `${totalActual.toLocaleString()} ÷ ${totalPlanned.toLocaleString()} × 100 = ${actualAvg.toFixed(2)}%`,
+      formula: `= (Total Actual Birds ÷ Total Planned Birds) × 100\n= ${totalActual.toLocaleString()} ÷ ${totalPlanned.toLocaleString()} × 100 = ${actualAvg.toFixed(2)}%`
+    } : null;
+
+    updateKpiHeader("kpi-03", std, workingDays, actualDays, actualAvg, kpi03Breakdown);
 
     panel.innerHTML =
   wrapChartAndCards_(
@@ -9161,7 +9165,7 @@ function setupKpi04MainChartToggle_(report) {
     dailyBtn.classList.add("active");
     weeklyBtn.classList.remove("active");
     const t = document.getElementById("kpi04ChartTitle");
-    if (t) t.textContent = "Daily Packing Line Efficiency % Trend";
+    if (t) t.textContent = "Daily Production Efficiency % Trend";
     renderPackingEfficiencyChart_(report);
   };
   weeklyBtn.onclick = () => {
@@ -9169,7 +9173,7 @@ function setupKpi04MainChartToggle_(report) {
     weeklyBtn.classList.add("active");
     dailyBtn.classList.remove("active");
     const t = document.getElementById("kpi04ChartTitle");
-    if (t) t.textContent = "Weekly Packing Line Efficiency % Trend";
+    if (t) t.textContent = "Weekly Production Efficiency % Trend";
     renderPackingEfficiencyChart_(report);
   };
 }
@@ -9377,24 +9381,23 @@ async function renderPackingEfficiencyKpi() {
 
   try {
     const report = await buildPackingEfficiencyKpi(year, month);
-
     const workingDays = await countWorkingDaysInMonth_(Number(year), Number(month));
-const std = KPI_PACKING_EFFICIENCY_STANDARD_;
-const actualDays = report.days.filter(d => d.hasData).length;   // 🆕
+    const std = KPI_PACKING_EFFICIENCY_STANDARD_;
 
-// Actual = overall efficiency (total actual / total planned * 100)
-// 🆕 Only days where BOTH planned AND actual > 0
-const totalPlanned = report.days.reduce((s, d) => s + (d.planned || 0), 0);
-const totalActual  = report.days.reduce((s, d) => s + (d.actual  || 0), 0);
-const actualAvg = totalPlanned > 0 ? (totalActual / totalPlanned) * 100 : 0;
+    // 🆕 දත්ත දෙකම තියෙන දවස් විතරක් ෆිල්ටර් කරගන්නවා
+    const validDays = report.days.filter(d => d.planned > 0 && d.actual > 0);
+    const actualDays = validDays.length;
 
-// 🆕 Breakdown: total actual ÷ total planned
-const kpi04Breakdown = totalPlanned > 0 ? {
-  figures: `${totalActual.toLocaleString()} ÷ ${totalPlanned.toLocaleString()} × 100 = ${actualAvg.toFixed(2)}%`,
-  formula: `= (Total Actual Qty ÷ Total Planned Qty) × 100\n= ${totalActual.toLocaleString()} ÷ ${totalPlanned.toLocaleString()} × 100 = ${actualAvg.toFixed(2)}%`
-} : null;
+    const totalPlanned = validDays.reduce((s, d) => s + (Number(d.planned) || 0), 0);
+    const totalActual  = validDays.reduce((s, d) => s + (Number(d.actual) || 0), 0);
+    const actualAvg = totalPlanned > 0 ? (totalActual / totalPlanned) * 100 : 0;
 
-updateKpiHeader("kpi-04", std, workingDays, actualDays, actualAvg, kpi04Breakdown);
+    const kpi04Breakdown = totalPlanned > 0 ? {
+      figures: `${totalActual.toLocaleString()} ÷ ${totalPlanned.toLocaleString()} × 100 = ${actualAvg.toFixed(2)}%`,
+      formula: `= (Total Actual Qty ÷ Total Planned Qty) × 100\n= ${totalActual.toLocaleString()} ÷ ${totalPlanned.toLocaleString()} × 100 = ${actualAvg.toFixed(2)}%`
+    } : null;
+
+    updateKpiHeader("kpi-04", std, workingDays, actualDays, actualAvg, kpi04Breakdown);
 
     panel.innerHTML =
   wrapChartAndCards_(
@@ -9404,7 +9407,7 @@ updateKpiHeader("kpi-04", std, workingDays, actualDays, actualAvg, kpi04Breakdow
           <button type="button" id="kpi04MainViewDaily" class="kpi-toggle-btn active">Daily</button>
           <button type="button" id="kpi04MainViewWeekly" class="kpi-toggle-btn">Weekly</button>
         </div>
-        <div class="kpi-chart-title" id="kpi04ChartTitle">Daily Packing Line Efficiency % Trend</div>
+        <div class="kpi-chart-title" id="kpi04ChartTitle">Daily ProductionEfficiency % Trend</div>
       </div>
       <div class="panel-body"><canvas id="kpi04Chart" height="90"></canvas></div>
     </div>`,
@@ -9895,20 +9898,22 @@ async function renderDressedYieldKpi() {
     const report = await buildDressedYieldKpi(year, month);
 
     const workingDays = await countWorkingDaysInMonth_(Number(year), Number(month));
-const std = KPI_DRESSED_YIELD_STANDARD_;
-const actualDays = report.dateRows.filter(r => r.hasData).length;   // 🆕
+    const std = KPI_DRESSED_YIELD_STANDARD_;
 
-// Actual = overall yield % for the month
-// 🆕 Only days where BOTH liveWeight AND dressedWeight > 0
-const actualAvg = report.totals && report.totals.yieldPct ? report.totals.yieldPct : 0;
+    // 🆕 දත්ත දෙකම තියෙන දවස් විතරක් ෆිල්ටර් කරගන්නවා
+    const validRows = report.dateRows.filter(r => r.liveWeight > 0 && r.dressedWeight > 0);
+    const actualDays = validRows.length;
 
-// 🆕 Breakdown: total dressed weight ÷ total live weight
-const kpi05Breakdown = (report.totals && report.totals.liveWeight > 0) ? {
-  figures: `${report.totals.dressedWeight.toLocaleString(undefined, { maximumFractionDigits: 0 })} ÷ ${report.totals.liveWeight.toLocaleString(undefined, { maximumFractionDigits: 0 })} × 100 = ${actualAvg.toFixed(2)}%`,
-  formula: `= (Total Dress Weight ÷ Total Live Birds Weight) × 100\n= ${report.totals.dressedWeight.toLocaleString(undefined, { maximumFractionDigits: 0 })} ÷ ${report.totals.liveWeight.toLocaleString(undefined, { maximumFractionDigits: 0 })} × 100 = ${actualAvg.toFixed(2)}%`
-} : null;
+    const totalLive    = validRows.reduce((s, r) => s + (Number(r.liveWeight) || 0), 0);
+    const totalDressed = validRows.reduce((s, r) => s + (Number(r.dressedWeight) || 0), 0);
+    const actualAvg = totalLive > 0 ? (totalDressed / totalLive) * 100 : 0;
 
-updateKpiHeader("kpi-05", std, workingDays, actualDays, actualAvg, kpi05Breakdown);
+    const kpi05Breakdown = totalLive > 0 ? {
+      figures: `${totalDressed.toLocaleString(undefined, { maximumFractionDigits: 0 })} ÷ ${totalLive.toLocaleString(undefined, { maximumFractionDigits: 0 })} × 100 = ${actualAvg.toFixed(2)}%`,
+      formula: `= (Total Dress Weight ÷ Total Live Birds Weight) × 100\n= ${totalDressed.toLocaleString(undefined, { maximumFractionDigits: 0 })} ÷ ${totalLive.toLocaleString(undefined, { maximumFractionDigits: 0 })} × 100 = ${actualAvg.toFixed(2)}%`
+    } : null;
+
+    updateKpiHeader("kpi-05", std, workingDays, actualDays, actualAvg, kpi05Breakdown);
 
     panel.innerHTML =
   wrapChartAndCards_(
@@ -10407,21 +10412,25 @@ async function renderChillLossKpi() {
 
   try {
     const report = await buildChillLossKpi(year, month);
+
     const workingDays = await countWorkingDaysInMonth_(Number(year), Number(month));
-const std = KPI_CHILL_LOSS_STANDARD_;
-const actualDays = report.dateRows.filter(r => r.hasData).length;   // 🆕
+    const std = KPI_CHILL_LOSS_STANDARD_;
 
-// Actual = overall chill loss % for the month
-// 🆕 Only days where BOTH chillWeight AND dressWeight > 0
-const actualAvg = report.totals && report.totals.chillLossPct ? report.totals.chillLossPct : 0;
+    // 🆕 දත්ත දෙකම තියෙන දවස් විතරක් ෆිල්ටර් කරගන්නවා
+    const validRows = report.dateRows.filter(r => r.chillWeight > 0 && r.dressWeight > 0);
+    const actualDays = validRows.length;
 
-// 🆕 Breakdown: (total chill weight − total dress weight) ÷ total chill weight
-const kpi06Breakdown = (report.totals && report.totals.chillWeight > 0) ? {
-  figures: `(${report.totals.chillWeight.toLocaleString(undefined, { maximumFractionDigits: 0 })} − ${report.totals.dressWeight.toLocaleString(undefined, { maximumFractionDigits: 0 })}) ÷ ${report.totals.chillWeight.toLocaleString(undefined, { maximumFractionDigits: 0 })} × 100 = ${actualAvg.toFixed(2)}%`,
-  formula: `= (Total Chill Weight − Total Dress Weight) ÷ Total Chill Weight × 100\n= (${report.totals.chillWeight.toLocaleString(undefined, { maximumFractionDigits: 0 })} − ${report.totals.dressWeight.toLocaleString(undefined, { maximumFractionDigits: 0 })}) ÷ ${report.totals.chillWeight.toLocaleString(undefined, { maximumFractionDigits: 0 })} × 100 = ${actualAvg.toFixed(2)}%`
-} : null;
+    const totalChill = validRows.reduce((s, r) => s + (Number(r.chillWeight) || 0), 0);
+    const totalDress = validRows.reduce((s, r) => s + (Number(r.dressWeight) || 0), 0);
+    const totalDiff  = totalChill - totalDress;
+    const actualAvg = totalChill > 0 ? (totalDiff / totalChill) * 100 : 0;
 
-updateKpiHeader("kpi-06", std, workingDays, actualDays, actualAvg, kpi06Breakdown);
+    const kpi06Breakdown = totalChill > 0 ? {
+      figures: `(${totalChill.toLocaleString(undefined, { maximumFractionDigits: 0 })} − ${totalDress.toLocaleString(undefined, { maximumFractionDigits: 0 })}) ÷ ${totalChill.toLocaleString(undefined, { maximumFractionDigits: 0 })} × 100 = ${actualAvg.toFixed(2)}%`,
+      formula: `= (Total Chill Weight − Total Dress Weight) ÷ Total Chill Weight × 100\n= (${totalChill.toLocaleString(undefined, { maximumFractionDigits: 0 })} − ${totalDress.toLocaleString(undefined, { maximumFractionDigits: 0 })}) ÷ ${totalChill.toLocaleString(undefined, { maximumFractionDigits: 0 })} × 100 = ${actualAvg.toFixed(2)}%`
+    } : null;
+
+    updateKpiHeader("kpi-06", std, workingDays, actualDays, actualAvg, kpi06Breakdown);
     window.currentKpi06DateRows_ = report.dateRows;
 
     panel.innerHTML =
@@ -10795,17 +10804,15 @@ const KPI_BAR_MAX_ = {
 const DASH_KPI_ORDER_ = ["kpi-05", "kpi-01", "kpi-02", "kpi-03", "kpi-04", "kpi-06"];
 
 // ===================================================================
-// KPI OVERALL VALUE — same calculation as KPI tabs header
+// KPI OVERALL VALUE — strict calculation (requires BOTH data points)
 // ===================================================================
 function computeKpiOverallValue_(report, kpiKey) {
   if (!report) return null;
 
-  // KPI-01: weighted — total mortality / total birds (matches KPI tab)
+  // KPI-01: total birds > 0 සහ mortality එක ඇතුල් කරලා තියෙන්න ඕන
   if (kpiKey === 'kpi-01' && report.days) {
     const valid = report.days.filter(d =>
-      d.hasData &&
-      Number(d.totalBirds) > 0 &&
-      Number(d.bayMortality) > 0
+      d.hasData && d.totalBirds > 0 && d.bayMortality !== null && d.bayMortality !== undefined
     );
     if (!valid.length) return null;
     const sumBirds  = valid.reduce((s, d) => s + (Number(d.totalBirds) || 0), 0);
@@ -10813,30 +10820,41 @@ function computeKpiOverallValue_(report, kpiKey) {
     return sumBirds > 0 ? (sumMortal / sumBirds) * 100 : null;
   }
 
-  // KPI-02: weighted rate — total received / total time
-  if (kpiKey === 'kpi-02') {
-    if (report.totals && isFinite(report.totals.rate)) return report.totals.rate;
-    return null;
+  // KPI-02: received birds > 0 සහ unloading time > 0
+  if (kpiKey === 'kpi-02' && report.dateRows) {
+    const valid = report.dateRows.filter(d => d.receivedBirds > 0 && d.unloadingTime > 0);
+    if (!valid.length) return null;
+    const sumBirds = valid.reduce((s, d) => s + d.receivedBirds, 0);
+    const sumTime  = valid.reduce((s, d) => s + d.unloadingTime, 0);
+    return sumTime > 0 ? (sumBirds / sumTime) : null;
   }
 
-  // KPI-03 & KPI-04: weighted — total actual / total planned × 100
+  // KPI-03 & KPI-04: planned > 0 සහ actual > 0
   if ((kpiKey === 'kpi-03' || kpiKey === 'kpi-04') && report.days) {
-    const totalPlanned = report.days.reduce((s, d) => s + (Number(d.planned) || 0), 0);
-    const totalActual  = report.days.reduce((s, d) => s + (Number(d.actual)  || 0), 0);
-    if (totalPlanned <= 0) return null;
-    return (totalActual / totalPlanned) * 100;
+    const valid = report.days.filter(d => d.planned > 0 && d.actual > 0);
+    if (!valid.length) return null;
+    const totalPlanned = valid.reduce((s, d) => s + d.planned, 0);
+    const totalActual  = valid.reduce((s, d) => s + d.actual, 0);
+    return totalPlanned > 0 ? (totalActual / totalPlanned) * 100 : null;
   }
 
-  // KPI-05: weighted yield % — total dressed / total live × 100
-  if (kpiKey === 'kpi-05') {
-    if (report.totals && isFinite(report.totals.yieldPct)) return report.totals.yieldPct;
-    return null;
+  // KPI-05: liveWeight > 0 සහ dressedWeight > 0
+  if (kpiKey === 'kpi-05' && report.dateRows) {
+    const valid = report.dateRows.filter(d => d.liveWeight > 0 && d.dressedWeight > 0);
+    if (!valid.length) return null;
+    const totalLive    = valid.reduce((s, d) => s + d.liveWeight, 0);
+    const totalDressed = valid.reduce((s, d) => s + d.dressedWeight, 0);
+    return totalLive > 0 ? (totalDressed / totalLive) * 100 : null;
   }
 
-  // KPI-06: weighted chill loss %
-  if (kpiKey === 'kpi-06') {
-    if (report.totals && isFinite(report.totals.chillLossPct)) return report.totals.chillLossPct;
-    return null;
+  // KPI-06: chillWeight > 0 සහ dressWeight > 0
+  if (kpiKey === 'kpi-06' && report.dateRows) {
+    const valid = report.dateRows.filter(d => d.chillWeight > 0 && d.dressWeight > 0);
+    if (!valid.length) return null;
+    const totalChill = valid.reduce((s, d) => s + d.chillWeight, 0);
+    const totalDress = valid.reduce((s, d) => s + d.dressWeight, 0);
+    const totalDiff  = totalChill - totalDress;
+    return totalChill > 0 ? (totalDiff / totalChill) * 100 : null;
   }
 
   return null;

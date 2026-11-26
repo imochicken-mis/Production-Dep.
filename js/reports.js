@@ -562,6 +562,7 @@ const TOTAL_PRODUCTION_ITEMS_ = [
   { code: "01CW01", name: "Whole Chicken (S)" },
   { code: "01CW02", name: "Whole Chicken (L)" },
   { code: "01CW03", name: "Whole Chicken (XL)" },
+  { code: "01CW05", name: "Krosher Whole Chicken" },
   { code: "01CW06", name: "Half Chicken" },
   { code: "02CW01", name: "WOG (S)" },
   { code: "02CW02", name: "WOG (M)" },
