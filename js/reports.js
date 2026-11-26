@@ -743,6 +743,7 @@ const SFP_ITEMS_ = [
   { code: "05CM01", name: "Skinless Boneless Breast", range: "400-550" },
   { code: "05CM02", name: "Skinless Boneless Thigh", range: "100-120" },
   { code: "05CM03", name: "Chicken Skin - Loose Meat 5Kg", range: "-" },
+  { code: "05CM04", name: "Chicken Fat", range: "-" },
   { code: "06CE01", name: "Easy 250g", range: "-" },
   { code: "06CE02", name: "Easy 400g", range: "-" },
   { code: "06CE03", name: "Easy 700g", range: "-" },
