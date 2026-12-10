@@ -133,3 +133,59 @@ const Api = {
     }, 2);
   },
 };
+
+// ===================================================================
+// Edit-button lock — every ✏️ (.btn-row-edit) in the Data Entry tables
+// loads the entry from Google Sheets before the form opens. Without a
+// lock, users click again and again while waiting. This shows a ⏳ on
+// the clicked button and ignores further edit clicks until loading ends.
+// ===================================================================
+(function () {
+  let inflight = 0;
+  const origList = Api.list.bind(Api);
+  Api.list = function (...args) {
+    inflight++;
+    return origList(...args).finally(() => { inflight--; });
+  };
+
+  let locked = false;
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest && e.target.closest(".btn-row-edit");
+    if (!btn) return;
+
+    if (locked) {                       // already loading → ignore extra clicks
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      return;
+    }
+
+    locked = true;
+    const original = btn.innerHTML;
+    btn.innerHTML = "⏳";
+    btn.style.pointerEvents = "none";
+    btn.title = "Loading...";
+    document.body.classList.add("edit-loading");   // wait cursor (see style.css)
+
+    const startedAt = Date.now();
+    const release = () => {
+      locked = false;
+      document.body.classList.remove("edit-loading");
+      if (btn.isConnected) {
+        btn.innerHTML = original;
+        btn.style.pointerEvents = "";
+        btn.title = "Edit";
+      }
+    };
+
+    // Handlers run after this capture listener, so wait for their API
+    // calls to finish (max 20s safety timeout).
+    const poll = setInterval(() => {
+      const elapsed = Date.now() - startedAt;
+      if ((inflight === 0 && elapsed > 150) || elapsed > 20000) {
+        clearInterval(poll);
+        release();
+      }
+    }, 100);
+  }, true);   // capture phase: runs before the table's own handlers
+})();

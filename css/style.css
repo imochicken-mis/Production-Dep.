@@ -4021,3 +4021,8 @@ td.dow-saturday, th.dow-saturday { background: #e2e2e2 !important; }
 .kpi-toggle-switch input:checked + .kpi-slider:before {
   transform: translateX(20px);
 }
+/* Edit button loading state (see js/api.js edit-button lock) */
+body.edit-loading,
+body.edit-loading .btn-row-edit,
+body.edit-loading .btn-row-delete { cursor: wait; }
+body.edit-loading .btn-row-edit { opacity: .6; }
