@@ -142,10 +142,17 @@ const Api = {
 // ===================================================================
 (function () {
   let inflight = 0;
+  const setApiStatus_ = (txt) => {
+    const el = document.getElementById("apiStatus");
+    if (el) el.textContent = txt;
+  };
   const origList = Api.list.bind(Api);
   Api.list = function (...args) {
     inflight++;
-    return origList(...args).finally(() => { inflight--; });
+    return origList(...args)
+      .then((rows) => { setApiStatus_("connected"); return rows; })
+      .catch((err) => { setApiStatus_("not connected"); throw err; })
+      .finally(() => { inflight--; });
   };
 
   let locked = false;

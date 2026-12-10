@@ -124,6 +124,8 @@ function formatHoursMinutes_(decimalHours) {
 // ===================================================================
 // showView — Tab navigation dispatcher
 // ===================================================================
+const _viewInitDone_ = new Set();
+
 function showView(key) {
   if (currentUser && currentUser.allowedTabs && currentUser.allowedTabs.length > 0 &&
       !currentUser.allowedTabs.includes(key)) {
@@ -142,6 +144,15 @@ function showView(key) {
   else if (key.startsWith("entry-")) section = "dataEntry";      // 🆕
   else section = "reports";
   setSection(section);
+
+  // ⚡ Lazy-load: each tab loads its data only the FIRST time it is opened.
+  // Coming back to a tab you already visited just shows it as it was
+  // (no reload). Use the tab's own Refresh/Apply button to reload.
+  if (_viewInitDone_.has(key)) return;
+  _viewInitDone_.add(key);
+
+  // Dashboard (first-time load only)
+  if (key === "dashboard-new") { generateChartContainers(); initDashboardNew(); }
 
   // Reports
   if (key === "daily-lb-input") initLbInputReport();
@@ -191,20 +202,25 @@ function showView(key) {
 // ===================================================================
 // API STATUS PING + INITIAL VIEW
 // ===================================================================
-(async function init() {
+function startFirstView_() {
+  // Status is updated by the first real API call (see js/api.js) — no extra
+  // "Users" download on every page load.
   const statusEl = document.getElementById("apiStatus");
-  try {
-    await Api.list("Users");
-    statusEl.textContent = "connected";
-  } catch {
-    statusEl.textContent = "not connected";
-  }
+  if (statusEl) statusEl.textContent = "connecting…";
+
   if (currentUser && currentUser.allowedTabs && currentUser.allowedTabs.length > 0) {
     showView(currentUser.allowedTabs[0]);
   } else {
     showView("dashboard-new");
   }
-})();
+}
+// Wait until ALL scripts have finished loading (app.js declares many
+// top-level consts that tab init functions rely on).
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", startFirstView_);
+} else {
+  startFirstView_();
+}
 
 // ===================================================================
 // SHARED HELPERS
@@ -10687,14 +10703,14 @@ async function fetchAllKpiDataNew(year, month) {
     "kpi-04": buildPackingEfficiencyKpi,
     "kpi-06": buildChillLossKpi,
   };
-  for (const [key, builder] of Object.entries(kpiBuilders)) {
+  await Promise.all(Object.entries(kpiBuilders).map(async ([key, builder]) => {
     try {
       results[key] = await builder(year, month);
     } catch (err) {
       console.warn(`Failed to load ${key}:`, err);
       results[key] = null;
     }
-  }
+  }));
   return results;
 }
 
@@ -10717,14 +10733,15 @@ async function fetchAllKpiYearDataNew(year) {
     "kpi-04": buildPackingEfficiencyYearData_,
     "kpi-06": buildChillLossYearData_,
   };
-  for (const [key, builder] of Object.entries(yearBuilders)) {
+  // Run all builders in parallel (Api's request queue still caps concurrency at 3).
+  await Promise.all(Object.entries(yearBuilders).map(async ([key, builder]) => {
     try {
       results[key] = await builder(year);
     } catch (err) {
       console.warn(`Failed to load year data for ${key}:`, err);
       results[key] = [];
     }
-  }
+  }));
   return results;
 }
 
@@ -11400,12 +11417,13 @@ async function renderDashboardNew() {
     dashNewState.data = data;
     dashNewState.statusRows = statusRows; // State එකේ තියාගන්නවා
 
+    // Show cards + summary immediately; year charts load afterwards.
+    renderKpiCardsNew(data, statusRows); // statusRows යවනවා
+    renderSummaryTable(data);
+
     const yearData = await fetchAllKpiYearDataNew(year);
     dashNewState.yearData = yearData;
-
-    renderKpiCardsNew(data, statusRows); // statusRows යවනවා
     renderAllCharts(yearData, viewMode);
-    renderSummaryTable(data);
   } catch (err) {
     container.innerHTML = `
       <div class="dash-no-data">
@@ -11661,10 +11679,9 @@ function generateChartContainers() {
   container.innerHTML = html;
 }
 
-document.addEventListener("DOMContentLoaded", function() {
-  generateChartContainers();
-  initDashboardNew();
-});
+// generateChartContainers() + initDashboardNew() now run from
+// showView("dashboard-new") the first time the dashboard tab is opened
+// (not on every page load).
 
 let notificationChartInstances = {};
 
