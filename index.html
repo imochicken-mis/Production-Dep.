@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="css/style.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 </head>
 <body>
 <script>
@@ -95,11 +96,11 @@
   <span class="toggle-arrow">▾</span>
 </button>
 <div class="nav-collapse nav-scroll" id="notificationsCollapse">
-  <button class="nav-item" data-view="notify-kpi-01"><span class="ico"></span>KPI 01</button>
-  <button class="nav-item" data-view="notify-kpi-02"><span class="ico"></span>KPI 02</button>
-  <button class="nav-item" data-view="notify-kpi-03"><span class="ico"></span>KPI 03</button>
-  <button class="nav-item" data-view="notify-kpi-04"><span class="ico"></span>KPI 04</button>
-  <button class="nav-item" data-view="notify-kpi-05"><span class="ico"></span>KPI 05</button>
+  <button class="nav-item" data-view="notify-kpi-05"><span class="ico"></span>KPI 01</button>
+  <button class="nav-item" data-view="notify-kpi-01"><span class="ico"></span>KPI 02</button>
+  <button class="nav-item" data-view="notify-kpi-02"><span class="ico"></span>KPI 03</button>
+  <button class="nav-item" data-view="notify-kpi-03"><span class="ico"></span>KPI 04</button>
+  <button class="nav-item" data-view="notify-kpi-04"><span class="ico"></span>KPI 05</button>
   <button class="nav-item" data-view="notify-kpi-06"><span class="ico"></span>KPI 06</button>
 </div>
 
@@ -861,7 +862,7 @@
   </div>
 
   <div class="report-actions">
-    <button class="btn-report-action" id="lbCsvBtn">⬇ Download CSV</button>
+    <button class="btn-report-action" id="lbCsvBtn">⬇ Download Excel</button>
     <button class="btn-report-action" id="lbPdfBtn">🖨 Print PDF</button>
   </div>
 </section>
@@ -908,7 +909,7 @@
   </div>
 
   <div class="report-actions">
-    <button class="btn-report-action" id="totalLbCsvBtn">⬇ Download CSV</button>
+    <button class="btn-report-action" id="totalLbCsvBtn">⬇ Download Excel</button>
     <button class="btn-report-action" id="totalLbPdfBtn">🖨 Print PDF</button>
   </div>
 </section>
@@ -945,7 +946,7 @@
   </div>
 
   <div class="report-actions">
-    <button class="btn-report-action" id="cwCsvBtn">⬇ Download CSV</button>
+    <button class="btn-report-action" id="cwCsvBtn">⬇ Download Excel</button>
     <button class="btn-report-action" id="cwPdfBtn">🖨 Print PDF</button>
   </div>
 </section>
@@ -984,7 +985,7 @@
   </div>
 
 <div class="report-actions">
-    <button class="btn-report-action" id="dwCsvBtn">⬇ Download CSV</button>
+    <button class="btn-report-action" id="dwCsvBtn">⬇ Download Excel</button>
     <button class="btn-report-action" id="dwPdfBtn">🖨 Print PDF</button>
   </div>
 </section>
@@ -1023,7 +1024,7 @@
   </div>
 
   <div class="report-actions">
-    <button class="btn-report-action" id="pwCsvBtn">⬇ Download CSV</button>
+    <button class="btn-report-action" id="pwCsvBtn">⬇ Download Excel</button>
     <button class="btn-report-action" id="pwPdfBtn">🖨 Print PDF</button>
   </div>
 </section>
@@ -1062,7 +1063,7 @@
   </div>
 
   <div class="report-actions">
-    <button class="btn-report-action" id="cvdCsvBtn">⬇ Download CSV</button>
+    <button class="btn-report-action" id="cvdCsvBtn">⬇ Download Excel</button>
     <button class="btn-report-action" id="cvdPdfBtn">🖨 Print PDF</button>
   </div>
 </section>
@@ -1109,7 +1110,7 @@
   </div>
 
   <div class="report-actions">
-    <button class="btn-report-action" id="tpsCsvBtn">⬇ Download CSV</button>
+    <button class="btn-report-action" id="tpsCsvBtn">⬇ Download Excel</button>
     <button class="btn-report-action" id="tpsPdfBtn">🖨 Print PDF</button>
   </div>
 </section>
@@ -1156,7 +1157,7 @@
   </div>
 
   <div class="report-actions">
-    <button class="btn-report-action" id="sfpCsvBtn">⬇ Download CSV</button>
+    <button class="btn-report-action" id="sfpCsvBtn">⬇ Download Excel</button>
     <button class="btn-report-action" id="sfpPdfBtn">🖨 Print PDF</button>
   </div>
 </section>
@@ -1203,7 +1204,7 @@
   </div>
 
   <div class="report-actions">
-    <button class="btn-report-action" id="ltaCsvBtn">⬇ Download CSV</button>
+    <button class="btn-report-action" id="ltaCsvBtn">⬇ Download Excel</button>
     <button class="btn-report-action" id="ltaPdfBtn">🖨 Print PDF</button>
   </div>
 </section>
@@ -1250,7 +1251,7 @@
   </div>
 
   <div class="report-actions">
-    <button class="btn-report-action" id="ptaCsvBtn">⬇ Download CSV</button>
+    <button class="btn-report-action" id="ptaCsvBtn">⬇ Download Excel</button>
     <button class="btn-report-action" id="ptaPdfBtn">🖨 Print PDF</button>
   </div>
 </section>
@@ -1297,7 +1298,7 @@
   </div>
 
   <div class="report-actions">
-    <button class="btn-report-action" id="egsCsvBtn">⬇ Download CSV</button>
+    <button class="btn-report-action" id="egsCsvBtn">⬇ Download Excel</button>
     <button class="btn-report-action" id="egsPdfBtn">🖨 Print PDF</button>
   </div>
 </section>
@@ -1333,7 +1334,7 @@
   </div>
  
   <div class="report-actions">
-    <button class="btn-report-action" id="saCsvBtn">⬇ Download CSV</button>
+    <button class="btn-report-action" id="saCsvBtn">⬇ Download Excel</button>
     <button class="btn-report-action" id="saPdfBtn">🖨 Print PDF</button>
   </div>
 </section>
@@ -1380,7 +1381,7 @@
   </div>
 
   <div class="report-actions">
-    <button class="btn-report-action" id="yieldCsvBtn">⬇ Download CSV</button>
+    <button class="btn-report-action" id="yieldCsvBtn">⬇ Download Excel</button>
     <button class="btn-report-action" id="yieldPdfBtn">🖨 Print PDF</button>
   </div>
 </section>
@@ -1429,7 +1430,13 @@
   </div>
 
   <div class="report-actions">
-    <button class="btn-report-action" id="consumableCsvBtn">⬇ Download CSV</button>
+    <div class="dl-menu">
+      <button class="btn-report-action" id="consumableCsvBtn">⬇ Download Excel ▾</button>
+      <div class="dl-menu-list">
+        <button type="button" id="consumableExcelThisBtn">📄 This report only</button>
+        <button type="button" id="consumableExcelAllBtn">📚 All reports (one file, tab per division)</button>
+      </div>
+    </div>
     <button class="btn-report-action" id="consumablePdfBtn">🖨 Print PDF</button>
   </div>
 </section>
@@ -2747,7 +2754,7 @@
   <div class="sticky-report-header">
     <div class="header-row-flex">
       <div class="view-head">
-        <h1>KPI 01 — Notifications</h1>
+        <h1>KPI 02 — Notifications</h1>
         <p class="sub">Out-of-standard days for Bay Mortality — filter by year and month.</p>
       </div>
       <div class="report-toolbar">
@@ -2777,7 +2784,7 @@
   <div class="sticky-report-header">
     <div class="header-row-flex">
       <div class="view-head">
-        <h1>KPI 02 — Notifications</h1>
+        <h1>KPI 03 — Notifications</h1>
         <p class="sub">Out-of-standard days for Birds Unloading — filter by year and month.</p>
       </div>
       <div class="report-toolbar">
@@ -2807,7 +2814,7 @@
   <div class="sticky-report-header">
     <div class="header-row-flex">
       <div class="view-head">
-        <h1>KPI 03 — Notifications</h1>
+        <h1>KPI 04 — Notifications</h1>
         <p class="sub">Out-of-standard days for Slaughter Efficiency — filter by year and month.</p>
       </div>
       <div class="report-toolbar">
@@ -2837,7 +2844,7 @@
   <div class="sticky-report-header">
     <div class="header-row-flex">
       <div class="view-head">
-        <h1>KPI 04 — Notifications</h1>
+        <h1>KPI 05 — Notifications</h1>
         <p class="sub">Out-of-standard days for Packing Efficiency — filter by year and month.</p>
       </div>
       <div class="report-toolbar">

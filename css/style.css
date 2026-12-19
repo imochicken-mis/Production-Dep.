@@ -4026,3 +4026,54 @@ body.edit-loading,
 body.edit-loading .btn-row-edit,
 body.edit-loading .btn-row-delete { cursor: wait; }
 body.edit-loading .btn-row-edit { opacity: .6; }
+
+/* ===================================================================
+   Excel download hover menu (All Division Consumable report)
+   =================================================================== */
+.dl-menu { position: relative; display: inline-block; }
+.dl-menu-list {
+  display: none;
+  position: absolute;
+  right: 0;
+  bottom: 100%;            /* opens upward — the buttons sit at the page bottom */
+  padding-bottom: 4px;     /* no gap, so the menu stays open while moving the mouse */
+  min-width: 300px;
+  z-index: 50;
+}
+.dl-menu:hover .dl-menu-list,
+.dl-menu:focus-within .dl-menu-list { display: block; }
+.dl-menu-list button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 1px solid #2c4a7c;
+  border-bottom: none;
+  background: #fff;
+  color: #2c4a7c;
+  padding: 10px 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+}
+.dl-menu-list button:first-child { border-radius: 8px 8px 0 0; }
+.dl-menu-list button:last-child  { border-bottom: 1px solid #2c4a7c; border-radius: 0 0 8px 8px; }
+.dl-menu-list button:only-child  { border-radius: 8px; }
+.dl-menu-list button:hover { background: #2c4a7c; color: #fff; }
+
+/* Dashboard KPI card: "KPI 01" label to the right of the icon */
+.dash-kpi-card .card-icon-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.dash-kpi-card .card-icon-row .card-icon { margin-bottom: 0; line-height: 1; }
+.dash-kpi-card .card-kpi-no {
+  font-size: 20px;            /* smaller than the 30px icon */
+  font-weight: 600;
+  line-height: 1;
+  color: #8a94a6;             /* light gray */
+  white-space: nowrap;
+  letter-spacing: 0.3px;
+}

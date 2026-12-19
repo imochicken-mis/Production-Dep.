@@ -132,6 +132,15 @@ const Api = {
       rowIndex: rowIndex,
     }, 2);
   },
+
+  // 🆕 Set Active/Inactive on EVERY month row of one KPI in KPI_Status
+  setKpiStatus(kpiName, status) {
+    return this._post({
+      action: "setKpiStatus",
+      kpiName: kpiName,
+      status: status,
+    }, 1);
+  },
 };
 
 // ===================================================================

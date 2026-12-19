@@ -423,11 +423,11 @@ function isKpiGood_(kpiKey, value) {
 // ===================================================================
 function shortStdLabel_(kpiKey) {
   if (kpiKey === 'kpi-01') return '0.05%';
-  if (kpiKey === 'kpi-02') return '4500';
-  if (kpiKey === 'kpi-03') return '95.00%';
-  if (kpiKey === 'kpi-04') return '95.00%';
-  if (kpiKey === 'kpi-05') return '79.00%';
-  if (kpiKey === 'kpi-06') return '2.00%';
+  if (kpiKey === 'kpi-02') return '≥ 4500';
+  if (kpiKey === 'kpi-03') return '≥ 95%';
+  if (kpiKey === 'kpi-04') return '≥ 95%';
+  if (kpiKey === 'kpi-05') return '≥ 79%';
+  if (kpiKey === 'kpi-06') return '≤ 2%';
   return '—';
 }
 
@@ -487,11 +487,11 @@ function updateKpiHeader(kpiKey, std, workingDays, actualDays , actualValue, bre
   // Standard display per KPI
   let stdText;
   if (kpiKey === 'kpi-01')      stdText = '≤ 0.05%';
-  else if (kpiKey === 'kpi-02') stdText = '4500 birds/hr';
-  else if (kpiKey === 'kpi-03') stdText = '95.00%';
-  else if (kpiKey === 'kpi-04') stdText = '95.00%';
-  else if (kpiKey === 'kpi-05') stdText = '79.00%';
-  else if (kpiKey === 'kpi-06') stdText = '2.00%';
+  else if (kpiKey === 'kpi-02') stdText = '≥ 4500 birds/hr';
+  else if (kpiKey === 'kpi-03') stdText = '≥ 95%';
+  else if (kpiKey === 'kpi-04') stdText = '≥ 95%';
+  else if (kpiKey === 'kpi-05') stdText = '≥ 79%';
+  else if (kpiKey === 'kpi-06') stdText = '≤ 2%';
   else                          stdText = (typeof std === 'number' ? std.toFixed(2) + '%' : String(std));
 
   // Actual value display
@@ -927,13 +927,7 @@ function downloadReportCsv_(report) {
     csv += r.map((v) => `"${v}"`).join(",") + "\n";
   });
 
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `LB_Input_Report_${report.date}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+  exportCsvAsExcel_(csv, `LB_Input_Report_${report.date}.xlsx`);
 }
 
 // ===================================================================
@@ -1049,13 +1043,7 @@ function downloadTotalLbCsv_(report) {
   const totalPct = report.totalPercentage !== null ? Math.round(report.totalPercentage) + "%" : "";
   csv += ["Total", ...totalVals, totalPct].map((v) => `"${v}"`).join(",") + "\n";
 
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `Total_LB_Report_${report.year}-${String(report.month).padStart(2, "0")}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+  exportCsvAsExcel_(csv, `Total_LB_Report_${report.year}-${String(report.month).padStart(2, "0")}.xlsx`);
 }
 
 // ===================================================================
@@ -1145,13 +1133,7 @@ function downloadChillWeightCsv_(report) {
   csv += `"Pet Food from the Easy","","${report.petFood}"\n`;
   csv += `"Chill Weight","","${report.chillWeight}"\n`;
 
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `Chill_Weight_Report_${report.date}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+  exportCsvAsExcel_(csv, `Chill_Weight_Report_${report.date}.xlsx`);
 }
 
 // ===================================================================
@@ -1296,13 +1278,7 @@ function downloadDressWeightCsv_(report) {
   csv += `"Dress Weight","","${report.dressWeight}"\n`;
   csv += `"Yeild %","","${Math.round(report.yieldPct)}%"\n`;
 
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `Dress_Weight_Report_${report.date}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+  exportCsvAsExcel_(csv, `Dress_Weight_Report_${report.date}.xlsx`);
 }
 
 // ===================================================================
@@ -1403,13 +1379,7 @@ function downloadProductionWeightCsv_(report) {
   csv += `"Total Easy Product Weight","","${report.totalEasyProductWeight}"\n`;
   csv += `"Yield (%)","","${report.easyYieldPct.toFixed(2)}%"\n`;
 
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `Production_Report_${report.date}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+  exportCsvAsExcel_(csv, `Production_Report_${report.date}.xlsx`);
 }
 
 // ===================================================================
@@ -1492,13 +1462,7 @@ function downloadChillVsDressCsv_(report) {
   });
   csv += `"Total","","${report.totals.chillWeight}","${report.totals.dressWeight}","${report.totals.difference}","${Math.round(report.totals.differencePct)}%"\n`;
 
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `Chill_vs_Dress_Weight_Report_${report.date}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+  exportCsvAsExcel_(csv, `Chill_vs_Dress_Weight_Report_${report.date}.xlsx`);
 }
 
 // ===================================================================
@@ -1594,13 +1558,7 @@ function downloadTpsCsv_(report) {
   });
   csv += ["Total", "", ...report.columnTotals, report.grandTotal].map((v) => `"${v}"`).join(",") + "\n";
 
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `Total_Production_Summary_${report.year}-${String(report.month).padStart(2, "0")}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+  exportCsvAsExcel_(csv, `Total_Production_Summary_${report.year}-${String(report.month).padStart(2, "0")}.xlsx`);
 }
 
 // ===================================================================
@@ -1699,13 +1657,7 @@ function downloadSfpCsv_(report) {
   });
   csv += `"Total","","${report.totals.salesForecast}","${report.totals.totalProduction}","${report.totals.difference}",""\n`;
 
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `Sales_Forecast_vs_Production_${report.year}-${String(report.month).padStart(2, "0")}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+  exportCsvAsExcel_(csv, `Sales_Forecast_vs_Production_${report.year}-${String(report.month).padStart(2, "0")}.xlsx`);
 }
 
 // ===================================================================
@@ -1838,13 +1790,7 @@ function downloadLtaCsv_(report) {
   csv += ["Total", report.totals.totalTargetBirds, report.totals.totalActualBirds, report.totals.target14, report.totals.actual14, report.totals.target18, report.totals.actual18, report.totals.target22, report.totals.actual22, report.totals.target23, report.totals.actual23, Math.round(report.totals.achievementPct) + "%"]
     .map((v) => `"${v}"`).join(",") + "\n";
 
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `LB_Target_vs_Actual_${report.year}-${String(report.month).padStart(2, "0")}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+  exportCsvAsExcel_(csv, `LB_Target_vs_Actual_${report.year}-${String(report.month).padStart(2, "0")}.xlsx`);
 }
 
 // ===================================================================
@@ -1977,13 +1923,7 @@ function downloadPtaCsv_(report) {
   const totalDayVals = report.dayTargetTotals.flatMap((t, i) => [t, report.dayActualTotals[i]]);
   csv += ["Total", "", report.grandTotalTarget, report.grandTotalActual, ...totalDayVals].map((v) => `"${v}"`).join(",") + "\n";
 
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `Production_Target_vs_Actual_${report.year}-${String(report.month).padStart(2, "0")}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+  exportCsvAsExcel_(csv, `Production_Target_vs_Actual_${report.year}-${String(report.month).padStart(2, "0")}.xlsx`);
 }
 
 // ===================================================================
@@ -2088,13 +2028,7 @@ function downloadEgsCsv_(report) {
 
   const csv = buildBlock(report.easy) + "\n" + buildBlock(report.giblet);
 
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `Easy_Giblet_Stock_${report.year}-${String(report.month).padStart(2, "0")}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+  exportCsvAsExcel_(csv, `Easy_Giblet_Stock_${report.year}-${String(report.month).padStart(2, "0")}.xlsx`);
 }
 
 // ===================================================================
@@ -2206,13 +2140,7 @@ function downloadStockAvailableCsv_(report) {
   csv += ["Total", "", report.totalSalesPlan, report.totalDailyToProduce, report.totalAvailableStock, "", "", "", "", ""]
     .map((v) => `"${v}"`).join(",") + "\n";
 
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `Day_of_Stock_Available_${report.date}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+  exportCsvAsExcel_(csv, `Day_of_Stock_Available_${report.date}.xlsx`);
 }
 
 // ===================================================================
@@ -2306,13 +2234,7 @@ function downloadYieldCsv_(report) {
   const totalVals = YIELD_COLUMNS_.map((c) => pctOrNum_(report.totals[c.key], c));
   csv += ["Total", ...totalVals].map((v) => `"${v}"`).join(",") + "\n";
 
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `Yield_Report_${report.year}-${String(report.month).padStart(2, "0")}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+  exportCsvAsExcel_(csv, `Yield_Report_${report.year}-${String(report.month).padStart(2, "0")}.xlsx`);
 }
 
 // ===================================================================
@@ -2338,9 +2260,13 @@ function initAllDivisionConsumableReport() {
   monthSelect.addEventListener("change", renderConsumableReport);
   yearSelect.addEventListener("change", renderConsumableReport);
 
-  document.getElementById("consumableCsvBtn").addEventListener("click", () => {
+  // Excel button = hover menu: "This report only" / "All reports"
+  const downloadThisReport_ = () => {
     if (window.currentConsumableReport) downloadConsumableCsv_(window.currentConsumableReport);
-  });
+  };
+  document.getElementById("consumableCsvBtn").addEventListener("click", downloadThisReport_);
+  document.getElementById("consumableExcelThisBtn").addEventListener("click", downloadThisReport_);
+  document.getElementById("consumableExcelAllBtn").addEventListener("click", downloadAllConsumableExcel_);
   document.getElementById("consumablePdfBtn").addEventListener("click", () => {
     const r = window.currentConsumableReport;
     printWithFilename_(r ? `${r.label.replace(/\s+/g, "_")}_Consumable_${MONTH_NAMES_[r.month - 1]}_${r.year}` : "Consumable_Report");
@@ -2427,7 +2353,8 @@ function renderConsumableTable_(report) {
   `;
 }
 
-function downloadConsumableCsv_(report) {
+// CSV text for one division's report (the Excel exporter turns it into a table)
+function consumableReportToCsv_(report) {
   const dayHeaders = Array.from({ length: report.daysInMonth }, (_, i) => String(i + 1).padStart(2, "0"));
   let csv = ["Material Name", ...dayHeaders, "Total"].map((v) => `"${v}"`).join(",") + "\n";
 
@@ -2438,14 +2365,54 @@ function downloadConsumableCsv_(report) {
 
   const grandTotal = report.columnTotals.reduce((s, v) => s + v, 0);
   csv += ["Total", ...report.columnTotals, grandTotal].map((v) => `"${v}"`).join(",") + "\n";
+  return csv;
+}
 
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `${report.label.replace(/\s+/g, "_")}_Consumable_${report.year}-${String(report.month).padStart(2, "0")}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+// "This report only" — the division currently on screen
+function downloadConsumableCsv_(report) {
+  exportCsvAsExcel_(
+    consumableReportToCsv_(report),
+    `${report.label.replace(/\s+/g, "_")}_Consumable_${report.year}-${String(report.month).padStart(2, "0")}.xlsx`
+  );
+}
+
+// "All reports" — ONE workbook, one tab per division, for the selected month
+async function downloadAllConsumableExcel_() {
+  const year = document.getElementById("consumableYear").value;
+  const month = document.getElementById("consumableMonth").value;
+  const btn = document.getElementById("consumableCsvBtn");
+  const original = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = "⏳ Preparing…";
+
+  try {
+    const keys = Object.keys(CONSUMABLE_DIVISIONS_);
+    const results = await Promise.allSettled(keys.map((k) => buildConsumableReport_(k, year, month)));
+
+    const sheets = [];
+    const failed = [];
+    results.forEach((res, i) => {
+      if (res.status === "fulfilled") {
+        const rep = res.value;
+        sheets.push({
+          csv: consumableReportToCsv_(rep),
+          title: `${rep.label} — Consumable — ${MONTH_NAMES_[month - 1]} ${year}`,
+          sheetName: rep.label,
+        });
+      } else {
+        failed.push(CONSUMABLE_DIVISIONS_[keys[i]].label);
+      }
+    });
+
+    if (!sheets.length) throw new Error("No division report could be loaded.");
+    await exportSheetsAsExcel_(sheets, `All_Divisions_Consumable_${year}-${String(month).padStart(2, "0")}.xlsx`);
+    if (failed.length) alert(`⚠️ These divisions could not be loaded and were left out:\n• ${failed.join("\n• ")}`);
+  } catch (err) {
+    alert(`❌ Failed to build the Excel file: ${err.message}`);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = original;
+  }
 }
 
 // ===================================================================
@@ -6605,6 +6572,299 @@ function recalcConsumableTotal_(bodyEl, totalId) {
 // -------------------------------------------------------------------
 // Simple CSV parser (handles quotes + commas)
 // -------------------------------------------------------------------
+// ===================================================================
+// EXCEL EXPORT — shared by every report's "Download Excel" button.
+// Takes the CSV text each report already builds and produces a real
+// .xlsx with a title, bordered table, styled header, bold Total rows,
+// numeric cells, auto column widths and a print-ready layout.
+// ===================================================================
+function parseCsvRows_(text) {
+  const src = String(text).replace(/\r\n?/g, "\n");
+  const rows = [];
+  let row = [], cur = "", inQ = false;
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (inQ) {
+      if (ch === '"' && src[i + 1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') inQ = false;
+      else cur += ch;
+    } else if (ch === '"') {
+      inQ = true;
+    } else if (ch === ",") {
+      row.push(cur); cur = "";
+    } else if (ch === "\n") {
+      row.push(cur); cur = "";
+      rows.push(row.length === 1 && row[0].trim() === "" ? [] : row);   // blank line → []
+      row = [];
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur !== "" || row.length) {
+    row.push(cur);
+    rows.push(row.length === 1 && row[0].trim() === "" ? [] : row);
+  }
+  while (rows.length && rows[rows.length - 1].length === 0) rows.pop();
+  return rows;
+}
+
+// "12,345" → 12345 (#,##0) · "80%" → 0.8 (0%) · "007"/text stay text
+function csvCellToExcel_(raw) {
+  const s = String(raw ?? "").trim();
+  if (s === "") return { v: null };
+
+  let m = s.match(/^(-?\d+(?:\.\d+)?)%$/);
+  if (m) {
+    const dec = (m[1].split(".")[1] || "").length;
+    return { v: Number(m[1]) / 100, fmt: "0" + (dec ? "." + "0".repeat(Math.min(dec, 4)) : "") + "%", num: true, dec, scale: 0.01 };
+  }
+
+  if (/^-?\d+(\.\d+)?$/.test(s) || /^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) {
+    const plain = s.replace(/,/g, "");
+    if (/^-?0\d/.test(plain)) return { v: s };               // codes like 01, 007 stay text
+    const dec = (plain.split(".")[1] || "").length;
+    return { v: Number(plain), fmt: "#,##0" + (dec ? "." + "0".repeat(Math.min(dec, 4)) : ""), num: true, dec, scale: 1 };
+  }
+  return { v: s };
+}
+
+// Fills ONE worksheet from CSV text: title, bordered table, styled header,
+// Total rows, SUM / ratio formulas, column widths, print layout.
+function fillExcelSheet_(ws, csvText, title) {
+    const rows = parseCsvRows_(csvText);
+    const maxCols = Math.max(1, ...rows.map((r) => r.length));
+
+    const thin = { style: "thin", color: { argb: "FF7F8FA6" } };
+    const border = { top: thin, left: thin, bottom: thin, right: thin };
+
+    // ---- Title row ----
+    const titleCell = ws.getCell(1, 1);
+    titleCell.value = title;
+    titleCell.font = { bold: true, size: 14, color: { argb: "FF082F6B" } };
+    titleCell.alignment = { vertical: "middle", horizontal: "left" };
+    if (maxCols > 1) ws.mergeCells(1, 1, 1, maxCols);
+    ws.getRow(1).height = 24;
+
+    // ---- Table rows (blank source lines separate tables) ----
+    let r = 3;
+    let blockStart = true;
+    let blocks = 0;
+    let firstHeaderRow = null;
+    const widths = new Array(maxCols).fill(8);
+    const rowInfo = [];          // for the formula pass below
+
+    rows.forEach((srcRow) => {
+      if (srcRow.length === 0 || srcRow.every((c) => String(c).trim() === "")) {
+        r++;                       // gap between tables
+        blockStart = true;
+        return;
+      }
+
+      const isHeader = blockStart;
+      const isTotal = !isHeader && /^\s*(grand\s+)?total/i.test(String(srcRow[0]));
+      if (isHeader) { blocks++; if (firstHeaderRow === null) firstHeaderRow = r; }
+      blockStart = false;
+
+      const info = { r, kind: isHeader ? "header" : (isTotal ? "total" : "data"), vals: [] };
+      rowInfo.push(info);
+
+      for (let j = 0; j < srcRow.length; j++) {
+        const cell = ws.getCell(r, j + 1);
+        const conv = isHeader ? { v: String(srcRow[j]).trim() || null } : csvCellToExcel_(srcRow[j]);
+        info.vals[j] = conv;
+        cell.value = conv.v;
+        if (conv.fmt) cell.numFmt = conv.fmt;
+        cell.border = border;
+
+        if (isHeader) {
+          cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
+          cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF082F6B" } };
+          cell.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
+        } else {
+          cell.alignment = {
+            vertical: "middle",
+            horizontal: j === 0 ? "left" : (conv.num ? "right" : "center"),
+            wrapText: true,
+          };
+          if (isTotal) {
+            cell.font = { bold: true };
+            cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE8EEF7" } };
+          }
+        }
+
+        const len = String(srcRow[j] ?? "").length;
+        widths[j] = Math.max(widths[j], Math.min(len + 3, j === 0 ? 45 : 28));
+      }
+      r++;
+    });
+
+    // ---- Formula pass: show Totals as real Excel SUM() formulas ----
+    // A formula is only used when Excel would compute EXACTLY the value the
+    // report shows (so ratios / percentages stay as plain values).
+    const colLetter = (j) => ws.getColumn(j + 1).letter;
+    // Allow only the rounding error of n values shown to `dec` decimals
+    const near = (a, b, tv, n) => Math.abs(a - b) <= 0.5 * Math.pow(10, -(tv.dec || 0)) * (tv.scale || 1) * Math.max(1, n) + 1e-9;
+    let headerInfo = null;
+    let run = [];                                   // data rows since header / last total
+    rowInfo.forEach((info) => {
+      if (info.kind === "header") { headerInfo = info; run = []; return; }
+
+      if (info.kind === "data") {
+        run.push(info);
+        // Row total: a column headed "Total" = SUM of the numbers to its left
+        if (headerInfo) {
+          const tc = headerInfo.vals.findIndex((h, idx) => idx >= 2 && /^total$/i.test(String(h.v || "")));
+          const tv = tc > 0 ? info.vals[tc] : null;
+          if (tv && tv.num) {
+            let sum = 0, count = 0;
+            for (let j = 1; j < tc; j++) {
+              if (info.vals[j] && info.vals[j].num) { sum += info.vals[j].v; count++; }
+            }
+            if (count >= 2 && near(sum, tv.v, tv, count)) {
+              ws.getCell(info.r, tc + 1).value = {
+                formula: `SUM(${colLetter(1)}${info.r}:${colLetter(tc - 1)}${info.r})`,
+                result: tv.v,
+              };
+            }
+          }
+        }
+        return;
+      }
+
+      // Total row: each numeric column = SUM of the data rows above it
+      if (run.length) {
+        const first = run[0].r, last = run[run.length - 1].r;
+        for (let j = 1; j < info.vals.length; j++) {
+          const tv = info.vals[j];
+          if (!tv || !tv.num) continue;
+          let sum = 0;
+          run.forEach((d) => { if (d.vals[j] && d.vals[j].num) sum += d.vals[j].v; });
+          if (near(sum, tv.v, tv, run.length)) {
+            ws.getCell(info.r, j + 1).value = {
+              formula: `SUM(${colLetter(j)}${first}:${colLetter(j)}${last})`,
+              result: tv.v,
+            };
+          }
+        }
+      }
+      run = [];
+    });
+
+    // ---- Ratio pass: a "%" column that equals (column A ÷ column B) on EVERY
+    // row of the table becomes =IFERROR(A/B,0). Skipped unless exactly one
+    // pair of columns matches (so nothing is guessed).
+    {
+      const blockList = [];
+      rowInfo.forEach((info) => {
+        if (info.kind === "header") blockList.push([]);
+        else if (blockList.length) blockList[blockList.length - 1].push(info);
+      });
+      blockList.forEach((brows) => {
+        if (brows.length < 2) return;
+        const cols = Math.max(...brows.map((b) => b.vals.length));
+        const isPct = (c) => c && c.num && String(c.fmt || "").endsWith("%");
+        const isPlain = (c) => c && c.num && !String(c.fmt || "").endsWith("%");
+        const pctCols = [], numCols = [];
+        for (let j = 1; j < cols; j++) {
+          const cells = brows.map((b) => b.vals[j]).filter((c) => c && c.v !== null);
+          if (cells.length && cells.every(isPct)) pctCols.push(j);
+          else if (cells.length && cells.every(isPlain)) numCols.push(j);
+        }
+        pctCols.forEach((j) => {
+          const rowsJ = brows.filter((b) => isPct(b.vals[j]));
+          if (rowsJ.length < 2) return;
+          const matches = [];
+          numCols.forEach((a) => numCols.forEach((b) => {
+            if (a === b) return;
+            const ok = rowsJ.every((row) => {
+              const A = row.vals[a], B = row.vals[b], P = row.vals[j];
+              if (!isPlain(A) || !isPlain(B) || B.v === 0) return false;
+              const tol = 0.5 * Math.pow(10, -(P.dec || 0)) * P.scale + 1e-9;
+              return Math.abs(A.v / B.v - P.v) <= tol;
+            });
+            if (ok) matches.push([a, b]);
+          }));
+          if (matches.length !== 1) return;                 // none or ambiguous → keep values
+          const [a, b] = matches[0];
+          rowsJ.forEach((row) => {
+            ws.getCell(row.r, j + 1).value = {
+              formula: `IFERROR(${colLetter(a)}${row.r}/${colLetter(b)}${row.r},0)`,
+              result: row.vals[j].v,
+            };
+          });
+        });
+      });
+    }
+
+    widths.forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+
+    // Freeze the header row + first column when the sheet is a single table
+    if (blocks === 1 && firstHeaderRow) {
+      ws.views = [{ state: "frozen", xSplit: 1, ySplit: firstHeaderRow }];
+    }
+
+    // Print-ready: landscape, fit to one page wide
+    ws.pageSetup = { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, paperSize: 9 };
+
+    // Print-ready (see pageSetup above)
+}
+
+// Builds ONE workbook with one tab per entry: [{ csv, title, sheetName }]
+async function exportSheetsAsExcel_(sheets, filename) {
+  const outName = String(filename || "Report.xlsx").replace(/\.csv$/i, ".xlsx");
+
+  // Safety net: if the Excel library didn't load (offline), fall back to CSV
+  if (typeof ExcelJS === "undefined") {
+    alert("⚠️ Excel library could not be loaded (check internet). Downloading CSV instead.");
+    sheets.forEach((sh, i) => {
+      const blob = new Blob([sh.csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = (sheets.length > 1 ? `${i + 1}_${(sh.sheetName || "Sheet").replace(/[^\w-]+/g, "_")}` : outName.replace(/\.xlsx$/i, "")) + ".csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+    return;
+  }
+
+  try {
+    const wb = new ExcelJS.Workbook();
+    const used = {};
+    sheets.forEach((sh, idx) => {
+      const fallback = "Sheet" + (idx + 1);
+      const base = String(sh.sheetName || sh.title || fallback).replace(/[\\\/\?\*\[\]:]/g, "").slice(0, 28) || fallback;
+      let name = base, n = 2;
+      while (used[name.toLowerCase()]) name = `${base} ${n++}`;
+      used[name.toLowerCase()] = true;
+
+      const ws = wb.addWorksheet(name);
+      fillExcelSheet_(ws, sh.csv, sh.title || name);
+    });
+
+    const buffer = await wb.xlsx.writeBuffer();
+    const blob = new Blob([buffer], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = outName;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (err) {
+    console.error("[Excel export] failed:", err);
+    alert("❌ Excel export failed: " + err.message);
+  }
+}
+
+// One report → one workbook with one tab (used by every report button)
+async function exportCsvAsExcel_(csvText, filename) {
+  const outName = String(filename || "Report.xlsx").replace(/\.csv$/i, ".xlsx");
+  const title = outName.replace(/\.xlsx$/i, "").replace(/_/g, " ");
+  return exportSheetsAsExcel_([{ csv: csvText, title, sheetName: title.slice(0, 31) }], outName);
+}
+
 function parseCsvText_(text) {
   // Normalize line endings
   const lines = String(text).replace(/\r\n?/g, "\n").split("\n").filter((l) => l.length > 0);
@@ -8161,7 +8421,7 @@ function renderBirdUnloadChart_(report) {
           pointBackgroundColor: "#2c4a7c",
         },
         {
-          label: "Standard (4500)",
+          label: "Standard (≥ 4500)",
           data: standardValues,
           borderColor: "#c0564a",
           borderWidth: 2,
@@ -8201,7 +8461,7 @@ function renderBirdUnloadChart_(report) {
           callbacks: {
             afterBody(tooltipItems) {
               const actual = tooltipItems.find((t) => t.dataset.label === "Birds Unloading Rate");
-              const standard = tooltipItems.find((t) => t.dataset.label === "Standard (4500)");
+              const standard = tooltipItems.find((t) => t.dataset.label === "Standard (≥ 4500)");
               if (!actual || !standard) return "";
               const gap = actual.parsed.y - standard.parsed.y;
               const sign = gap >= 0 ? "+" : "";
@@ -8617,7 +8877,7 @@ function renderBirdInputChart_(report) {
           pointBackgroundColor: "#2c4a7c",
         },
         {
-          label: `Standard (${KPI_BIRD_INPUT_STANDARD_}%)`,
+          label: `Standard (≥ ${KPI_BIRD_INPUT_STANDARD_}%)`,
           data: standardValues,
           borderColor: "#c0564a",
           borderWidth: 2,
@@ -9116,7 +9376,7 @@ function renderPackingEfficiencyChart_(report) {
           pointBackgroundColor: "#2c4a7c",
         },
         {
-          label: `Standard (${KPI_PACKING_EFFICIENCY_STANDARD_}%)`,
+          label: `Standard (≥ ${KPI_PACKING_EFFICIENCY_STANDARD_}%)`,
           data: standardValues,
           borderColor: "#c0564a",
           borderWidth: 2,
@@ -9611,7 +9871,7 @@ function renderDressedYieldChart_(report) {
           pointBackgroundColor: "#2c4a7c",
         },
         {
-          label: "Standard (79%)",
+          label: "Standard (≥ 79%)",
           data: standardValues,
           borderColor: "#c0564a",
           borderWidth: 2,
@@ -9653,7 +9913,7 @@ function renderDressedYieldChart_(report) {
           callbacks: {
             afterBody(tooltipItems) {
               const actual = tooltipItems.find((t) => t.dataset.label === "Dressed Yield %");
-              const standard = tooltipItems.find((t) => t.dataset.label === "Standard (79%)");
+              const standard = tooltipItems.find((t) => t.dataset.label === "Standard (≥ 79%)");
               if (!actual || !standard) return "";
               const gap = actual.parsed.y - standard.parsed.y;
               const sign = gap >= 0 ? "+" : "";
@@ -10127,7 +10387,7 @@ function renderChillLossChart_(report) {
           pointBackgroundColor: "#2c4a7c",
         },
         {
-          label: "Standard (2%)",
+          label: "Standard (≤ 2%)",
           data: standardValues,
           borderColor: "#c0564a",
           borderWidth: 2,
@@ -10169,7 +10429,7 @@ function renderChillLossChart_(report) {
           callbacks: {
             afterBody(tooltipItems) {
               const actual = tooltipItems.find((t) => t.dataset.label === "Chill Loss %");
-              const standard = tooltipItems.find((t) => t.dataset.label === "Standard (2%)");
+              const standard = tooltipItems.find((t) => t.dataset.label === "Standard (≤ 2%)");
               if (!actual || !standard) return "";
               const gap = actual.parsed.y - standard.parsed.y;
               const sign = gap >= 0 ? "+" : "";
@@ -10794,11 +11054,11 @@ function aggregateYearByViewMode_(yearDays, pctField, viewMode) {
 // ===================================================================
 function formatStdDisplay_(kpiKey, config) {
   if (kpiKey === 'kpi-01') return '≤ 0.05%';
-  if (kpiKey === 'kpi-02') return '4500 birds/hr';
-  if (kpiKey === 'kpi-03') return '95.00%';
-  if (kpiKey === 'kpi-04') return '95.00%';
-  if (kpiKey === 'kpi-05') return '79.00%';
-  if (kpiKey === 'kpi-06') return '2.00%';
+  if (kpiKey === 'kpi-02') return '≥ 4500 birds/hr';
+  if (kpiKey === 'kpi-03') return '≥ 95%';
+  if (kpiKey === 'kpi-04') return '≥ 95%';
+  if (kpiKey === 'kpi-05') return '≥ 79%';
+  if (kpiKey === 'kpi-06') return '≤ 2%';
   // Fallback
   const unit = config.unit || '';
   return unit === '%' ? config.standard.toFixed(2) + '%' : config.standard + ' ' + unit;
@@ -10885,9 +11145,25 @@ function renderKpiCardsNew(data, statusRows) {
   let html = "";
 
   // Status Row එකේ අගය ගන්න helper function එකක්
+  // ⚡ Match the KPI_Status row by KPI NAME first (works whatever number the
+  // sheet uses for "KPI No"); fall back to the old number match only if the
+  // sheet has no "KPI Name" column / no name matched.
+  const KPI_STATUS_NAMES_ = {
+    "kpi-01": "bay mortality",
+    "kpi-02": "birds unloading",
+    "kpi-03": "slaughter efficiency",
+    "kpi-04": "production efficiency",
+    "kpi-05": "dressed yield",
+    "kpi-06": "chill loss",
+  };
+  const normName_ = (s) => String(s || "").toLowerCase().replace(/[^a-z]+/g, " ").trim();
   const getKpiStatusRow = (kpiKey) => {
+    const rows = statusRows || [];
+    const wanted = KPI_STATUS_NAMES_[kpiKey];
+    const byName = rows.find(r => normName_(r["KPI Name"]) === wanted);
+    if (byName) return byName;
     const kpiNo = kpiKey.replace("kpi-", "");
-    return (statusRows || []).find(r => String(r["KPI No"]).padStart(2, "0") === kpiNo);
+    return rows.find(r => String(r["KPI No"]).padStart(2, "0") === kpiNo);
   };
 
   keys.forEach(key => {
@@ -10963,14 +11239,17 @@ function renderKpiCardsNew(data, statusRows) {
            style="--card-accent: ${accentColor}; --card-accent-light: ${accentLight}; position: relative;">
         
         <!-- 🆕 Toggle Switch -->
-        <div class="kpi-toggle-wrap" data-kpi="${key}" data-row-index="${kpiStatusRow ? kpiStatusRow._rowIndex : ''}">
+        <div class="kpi-toggle-wrap" data-kpi="${key}" data-row-index="${kpiStatusRow ? kpiStatusRow._rowIndex : ''}" data-kpi-name="${kpiStatusRow ? escapeHtml_(kpiStatusRow['KPI Name'] || '') : ''}">
           <label class="kpi-toggle-switch" title="${isActive ? 'Active' : 'Inactive'}">
             <input type="checkbox" class="kpi-status-checkbox" ${isActive ? 'checked' : ''}>
             <span class="kpi-slider"></span>
           </label>
         </div>
 
-        <div class="card-icon">${config.icon}</div>
+        <div class="card-icon-row">
+          <div class="card-icon">${config.icon}</div>
+          <div class="card-kpi-no">KPI ${String(DASH_KPI_ORDER_.indexOf(key) + 1).padStart(2, "0")}</div>
+        </div>
         <div class="card-label">${config.shortLabel}</div>
         <div class="card-value">
           ${displayValue}${extracted.hasData ? `<span class="unit">${config.unit}</span>` : ''}
@@ -11012,17 +11291,29 @@ function renderKpiCardsNew(data, statusRows) {
       const toggleWrap = e.target.closest(".kpi-toggle-wrap");
       const kpiKey = toggleWrap.dataset.kpi;
       const rowIndex = Number(toggleWrap.dataset.rowIndex);
+      const kpiName = toggleWrap.dataset.kpiName || "";
       const newStatus = e.target.checked ? "Active" : "Inactive";
-      
-      if (!rowIndex || rowIndex < 2) {
+
+      if ((!rowIndex || rowIndex < 2) && !kpiName) {
         alert("❌ Sheet එකේ Row Index එක හම්බුනේ නෑ. Page එක refresh කරන්න.");
         e.target.checked = !e.target.checked; // ආපහු පරණ තත්වෙට හරවන්න
         return;
       }
 
       try {
-        // Sheet එකට update කරනවා
-        await Api.update("KPI_Status", rowIndex, { Status: newStatus });
+        // KPI_Status now has one row per KPI per month → set ALL rows of this KPI.
+        // (If the backend is still the old version, fall back to the single row.)
+        try {
+          if (!kpiName) throw new Error("Invalid action");
+          await Api.setKpiStatus(kpiName, newStatus);
+        } catch (err) {
+          if (/Invalid action/i.test(err.message) && rowIndex >= 2) {
+            await Api.update("KPI_Status", rowIndex, { Status: newStatus });
+          } else {
+            throw err;
+          }
+        }
+        Api.clearCache("KPI_Status");
         // (Card එකේ පාට වෙනස් වෙන්නේ නෑ - ඉල්ලීමට අනුව)
       } catch (err) {
         alert(`❌ Status update කරන්න බැරි වුනා: ${err.message}`);
@@ -11084,7 +11375,7 @@ function renderSingleChart(kpiKey, aggregated, containerId) {
   gradient.addColorStop(1, config.gradientTo);
 
   const stdValue = config.standard;
-  const stdLabel = `Standard (${stdValue}${config.unit === '%' ? '%' : ' ' + config.unit})`;
+  const stdLabel = `Standard (${formatStdDisplay_(kpiKey, config)})`;   // e.g. Standard (≥ 79%)
 
   // 🆕 Datasets differ by chart type
   let datasets;
@@ -11635,7 +11926,7 @@ function initDashboardNew() {
   // Rerender helper (uses cached data if available)
   function rerenderDashboard_() {
     if (dashNewState.data && dashNewState.yearData) {
-      renderKpiCardsNew(dashNewState.data);
+      renderKpiCardsNew(dashNewState.data, dashNewState.statusRows);
       renderAllCharts(dashNewState.yearData, dashNewState.viewMode);
       renderSummaryTable(dashNewState.data);
     } else {
